@@ -391,14 +391,23 @@ def auth_providers() -> AuthProvidersResponse:
 
 
 # ----------------- OAuth (Google & GitHub) -----------------
-def _get_frontend_url() -> str:
-    return (os.getenv("FRONTEND_URL") or "http://localhost:3000").strip().rstrip("/")
+def _get_request_origin(request: Request) -> str:
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    return f"{proto}://{host}".rstrip("/")
+
+
+def _get_frontend_url(request: Optional[Request] = None) -> str:
+    configured = (os.getenv("FRONTEND_URL") or "").strip().rstrip("/")
+    if configured:
+        return configured
+    if request is not None:
+        return _get_request_origin(request)
+    return "http://localhost:3000"
 
 
 def _build_callback_url(request: Request, provider: str) -> str:
-    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
-    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
-    return f"{proto}://{host}/api/auth/oauth/{provider}/callback"
+    return f"{_get_request_origin(request)}/api/auth/oauth/{provider}/callback"
 
 
 def _get_oauth_credentials(provider: str) -> tuple[str, str]:
@@ -476,7 +485,7 @@ async def oauth_callback(
     db: Session = Depends(get_db),
 ) -> RedirectResponse:
     provider = provider.lower().strip()
-    frontend_login = f"{_get_frontend_url()}/login"
+    frontend_login = f"{_get_frontend_url(request)}/login"
 
     if provider not in ("google", "github"):
         return RedirectResponse(f"{frontend_login}?{urlencode({'error': 'unsupported_provider'})}", status_code=302)
