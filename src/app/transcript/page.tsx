@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
-import { Download, Eye, EyeOff, KeyRound, Loader2, Plus, Search, Trash2, Upload } from "lucide-react";
+import { Download, Loader2, Plus, Search, Trash2, Upload } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useStudent } from "@/context/StudentContext";
 import { parsePortalText, parseTranscriptFile } from "@/lib/api";
@@ -39,8 +39,6 @@ export default function TranscriptPage() {
     health,
     user,
     syncStatus,
-    geminiApiKey,
-    setGeminiApiKey,
   } = useStudent();
 
   const [activePanel, setActivePanel] = useState<ToolPanel>("add");
@@ -64,11 +62,6 @@ export default function TranscriptPage() {
   const [profYear, setProfYear] = useState(student.academic_year || "2026/2027");
   const [profSaved, setProfSaved] = useState(false);
 
-  // BYOK Gemini API key input
-  const [keyDraft, setKeyDraft] = useState(geminiApiKey);
-  const [showKey, setShowKey] = useState(false);
-  const [keySavedFlash, setKeySavedFlash] = useState(false);
-
   // Import state
   const [uploading, setUploading] = useState(false);
   const [portalText, setPortalText] = useState("");
@@ -88,10 +81,6 @@ export default function TranscriptPage() {
     setProfMajor(student.major);
     setProfYear(student.academic_year || "2026/2027");
   }, [student.student_name, student.student_id, student.major, student.academic_year]);
-
-  useEffect(() => {
-    setKeyDraft(geminiApiKey);
-  }, [geminiApiKey]);
 
   const filteredCatalog = useMemo(() => {
     const q = courseSearch.trim().toLowerCase();
@@ -229,7 +218,7 @@ export default function TranscriptPage() {
     setUploading(true);
     setFeedback(null);
     try {
-      const parsed = await parseTranscriptFile(file, geminiApiKey || undefined);
+      const parsed = await parseTranscriptFile(file);
       setStudent(
         recalculateStudentRecord({
           ...student,
@@ -417,17 +406,6 @@ export default function TranscriptPage() {
     });
     setProfSaved(true);
     setTimeout(() => setProfSaved(false), 2000);
-  };
-
-  const handleSaveApiKey = () => {
-    setGeminiApiKey(keyDraft);
-    setKeySavedFlash(true);
-    setTimeout(() => setKeySavedFlash(false), 2000);
-  };
-
-  const handleClearApiKey = () => {
-    setKeyDraft("");
-    setGeminiApiKey("");
   };
 
   const handleConfirmReset = () => {
@@ -901,62 +879,6 @@ export default function TranscriptPage() {
                 <div className="mt-5 space-y-5">
                   <p className="text-sm text-muted">{t.transcript.uploadSubtitle}</p>
 
-                  {/* BYOK Gemini API Key inline input for PDF/image parsing */}
-                  <div className="rounded-lg border border-rule bg-surface p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                        <KeyRound className="h-3.5 w-3.5 text-muted" />
-                        {t.transcript.apiKeyLabel}
-                      </label>
-                      {geminiApiKey && (
-                        <span className="text-xs font-medium text-success">
-                          {t.transcript.apiKeySaved}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      <div className="relative flex-1">
-                        <input
-                          type={showKey ? "text" : "password"}
-                          value={keyDraft}
-                          onChange={(e) => setKeyDraft(e.target.value)}
-                          placeholder={t.transcript.apiKeyPlaceholder}
-                          className="w-full border border-rule bg-surface py-2 ps-3 pe-9 font-mono text-xs text-ink focus:border-ink focus:outline-none"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowKey((v) => !v)}
-                          className="absolute end-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
-                          aria-label={showKey ? "Hide API key" : "Show API key"}
-                        >
-                          {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                        </button>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleSaveApiKey}
-                        className="bg-ink px-4 py-2 text-xs font-semibold text-on-ink hover:bg-ink/90"
-                      >
-                        {t.common.save}
-                      </button>
-                      {geminiApiKey && (
-                        <button
-                          type="button"
-                          onClick={handleClearApiKey}
-                          className="border border-rule bg-surface px-3 py-2 text-xs font-medium text-muted hover:border-ink hover:text-ink"
-                        >
-                          {t.transcript.clearApiKey}
-                        </button>
-                      )}
-                    </div>
-                    <p className="mt-2 text-xs text-muted">{t.transcript.apiKeyHint}</p>
-                    {keySavedFlash && (
-                      <p className="mt-1 text-xs font-medium text-success">
-                        {t.transcript.apiKeySaved}
-                      </p>
-                    )}
-                  </div>
-
                   <label className="flex cursor-pointer items-center justify-center gap-3 border border-dashed border-muted bg-surface px-6 py-8 text-sm text-ink transition-colors hover:border-ink">
                     {uploading ? (
                       <>
@@ -1122,62 +1044,6 @@ export default function TranscriptPage() {
                 </button>
                 {profSaved && (
                   <span className="text-xs font-medium text-success">{t.common.saved}</span>
-                )}
-              </div>
-
-              {/* BYOK Gemini API Key inside Profile Panel */}
-              <div className="border-t border-rule pt-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                    <KeyRound className="h-3.5 w-3.5 text-muted" />
-                    {t.transcript.apiKeyLabel}
-                  </label>
-                  {geminiApiKey && (
-                    <span className="text-xs font-medium text-success">
-                      {t.transcript.apiKeySaved}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-2.5 flex max-w-xl flex-wrap gap-2">
-                  <div className="relative flex-1">
-                    <input
-                      type={showKey ? "text" : "password"}
-                      value={keyDraft}
-                      onChange={(e) => setKeyDraft(e.target.value)}
-                      placeholder={t.transcript.apiKeyPlaceholder}
-                      className="w-full border border-rule bg-surface py-2 ps-3 pe-9 font-mono text-xs text-ink focus:border-ink focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowKey((v) => !v)}
-                      className="absolute end-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
-                      aria-label={showKey ? "Hide API key" : "Show API key"}
-                    >
-                      {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleSaveApiKey}
-                    className="bg-ink px-4 py-2 text-xs font-semibold text-on-ink hover:bg-ink/90"
-                  >
-                    {t.common.save}
-                  </button>
-                  {geminiApiKey && (
-                    <button
-                      type="button"
-                      onClick={handleClearApiKey}
-                      className="border border-rule bg-surface px-3 py-2 text-xs font-medium text-muted hover:border-ink hover:text-ink"
-                    >
-                      {t.transcript.clearApiKey}
-                    </button>
-                  )}
-                </div>
-                <p className="mt-2 text-xs text-muted">{t.transcript.apiKeyHint}</p>
-                {keySavedFlash && (
-                  <p className="mt-1 text-xs font-medium text-success">
-                    {t.transcript.apiKeySaved}
-                  </p>
                 )}
               </div>
             </div>

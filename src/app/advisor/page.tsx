@@ -7,10 +7,6 @@ import remarkGfm from "remark-gfm";
 import {
   ArrowLeft,
   ArrowRight,
-  ExternalLink,
-  Eye,
-  EyeOff,
-  KeyRound,
   Loader2,
   MessageSquare,
   PanelLeft,
@@ -71,7 +67,7 @@ function writeGuestSessions(sessions: GuestChatSession[]): void {
 
 export default function AdvisorPage() {
   const { lang, dir, t } = useLanguage();
-  const { student, health, authToken, user, authLoading, geminiApiKey, setGeminiApiKey } =
+  const { student, health, authToken, user, authLoading } =
     useStudent();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -90,22 +86,11 @@ export default function AdvisorPage() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Gemini API Key panel state
-  const [keyPanelOpen, setKeyPanelOpen] = useState(false);
-  const [keyDraft, setKeyDraft] = useState("");
-  const [showKey, setShowKey] = useState(false);
-  const [keyFeedback, setKeyFeedback] = useState<string | null>(null);
-
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   const isAr = lang === "ar";
   const PromptArrow = dir === "rtl" ? ArrowLeft : ArrowRight;
-
-  // Keep API key draft synced when context loads
-  useEffect(() => {
-    setKeyDraft(geminiApiKey);
-  }, [geminiApiKey]);
 
   // Load sessions from DB (when logged in) or localStorage (when guest)
   const refreshSessions = useCallback(async () => {
@@ -316,7 +301,6 @@ export default function AdvisorPage() {
         student_record: student,
         history: historySnapshot,
         session_id: authToken ? activeSessionId : undefined,
-        apiKey: geminiApiKey || undefined,
         token: authToken,
       });
 
@@ -357,39 +341,7 @@ export default function AdvisorPage() {
     }
   };
 
-  const handleSaveApiKey = (e: React.FormEvent) => {
-    e.preventDefault();
-    setGeminiApiKey(keyDraft);
-    setKeyFeedback(
-      keyDraft.trim()
-        ? isAr
-          ? "تم حفظ مفتاح Gemini API في متصفحك."
-          : "Gemini API key saved in your browser."
-        : isAr
-          ? "تم مسح المفتاح الشخصي. سيتم استخدام مفتاح الخادم."
-          : "Personal key cleared. Falling back to server key."
-    );
-  };
-
-  const handleClearApiKey = () => {
-    setKeyDraft("");
-    setGeminiApiKey("");
-    setKeyFeedback(
-      isAr
-        ? "تم مسح المفتاح الشخصي. سيتم استخدام مفتاح الخادم."
-        : "Personal key cleared. Falling back to server key."
-    );
-  };
-
   const regHours = student.registered_courses.reduce((s, r) => s + r.credit_hours, 0);
-  const usingPersonalKey = Boolean(geminiApiKey.trim());
-  const keyStatusText = usingPersonalKey
-    ? isAr
-      ? "يستخدم مفتاحك الشخصي"
-      : "Using your API key"
-    : isAr
-      ? "يستخدم مفتاح الخادم"
-      : "Using server key";
 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-paper">
@@ -595,125 +547,7 @@ export default function AdvisorPage() {
             </div>
           </div>
 
-          {/* Gemini API Key Toggle */}
-          <div className="flex items-center gap-3">
-            <span
-              className={`hidden text-[11px] sm:inline ${
-                usingPersonalKey ? "font-semibold text-cobalt" : "text-muted"
-              }`}
-            >
-              {keyStatusText}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setKeyPanelOpen((v) => !v);
-                setKeyFeedback(null);
-              }}
-              className={`inline-flex items-center gap-1.5 border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                keyPanelOpen || usingPersonalKey
-                  ? "border-cobalt bg-surface text-cobalt"
-                  : "border-rule bg-surface text-ink hover:border-ink"
-              }`}
-            >
-              <KeyRound className="h-3.5 w-3.5" />
-              <span>{t.advisor.apiKeyLabel}</span>
-            </button>
-          </div>
         </div>
-
-        {/* Collapsible BYOK Gemini API Key Drawer */}
-        {keyPanelOpen && (
-          <div className="shrink-0 border-b border-rule bg-paper px-4 py-3.5 sm:px-6">
-            <form
-              onSubmit={handleSaveApiKey}
-              className="mx-auto flex max-w-3xl flex-col gap-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-ink">{t.advisor.apiKeyLabel}</span>
-                  <span className="text-rule">|</span>
-                  <span
-                    className={
-                      usingPersonalKey ? "font-semibold text-cobalt" : "text-muted"
-                    }
-                  >
-                    {keyStatusText}
-                  </span>
-                </div>
-                <a
-                  href="https://aistudio.google.com/apikey"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-cobalt hover:underline"
-                >
-                  <span>
-                    {isAr
-                      ? "احصل على مفتاح من aistudio.google.com"
-                      : "Get a key at aistudio.google.com"}
-                  </span>
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <div className="relative flex-1">
-                  <input
-                    type={showKey ? "text" : "password"}
-                    value={keyDraft}
-                    onChange={(e) => setKeyDraft(e.target.value)}
-                    placeholder={t.advisor.apiKeyPlaceholder}
-                    dir="ltr"
-                    className="w-full border border-rule bg-surface px-3 py-2 pe-9 font-mono text-xs text-ink placeholder:text-muted focus:border-ink focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowKey((v) => !v)}
-                    className="absolute inset-y-0 end-0 flex items-center px-2.5 text-muted hover:text-ink"
-                    aria-label={showKey ? (isAr ? "إخفاء" : "Hide") : isAr ? "إظهار" : "Show"}
-                  >
-                    {showKey ? (
-                      <EyeOff className="h-3.5 w-3.5" />
-                    ) : (
-                      <Eye className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="submit"
-                    className="bg-ink px-4 py-2 text-xs font-semibold text-on-ink transition-colors hover:bg-ink/90"
-                  >
-                    {t.advisor.apiKeySave}
-                  </button>
-                  {usingPersonalKey && (
-                    <button
-                      type="button"
-                      onClick={handleClearApiKey}
-                      className="border border-rule bg-surface px-3 py-2 text-xs font-semibold text-ink transition-colors hover:border-ink"
-                    >
-                      {t.advisor.apiKeyClear}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setKeyPanelOpen(false)}
-                    className="border border-rule bg-surface px-3 py-2 text-xs font-medium text-muted transition-colors hover:border-ink hover:text-ink"
-                  >
-                    {t.common.close}
-                  </button>
-                </div>
-              </div>
-
-              <p className="text-[11px] leading-5 text-muted">
-                {keyFeedback ||
-                  (isAr
-                    ? "يُحفظ المفتاح محلياً في متصفحك فقط ويُرسل مباشرة عبر الترويسة X-Gemini-Api-Key دون تخزينه على الخادم."
-                    : "Stored only in your browser and sent directly via the X-Gemini-Api-Key header without server storage.")}
-              </p>
-            </form>
-          </div>
-        )}
 
         {/* Centered Chat Message Stream */}
         <div className="flex-1 overflow-y-auto">
@@ -849,13 +683,9 @@ export default function AdvisorPage() {
                   ? "الحسابات الأكاديمية تُنفَّذ بأدوات برمجية حتمية وفق لائحة الساعات المعتمدة."
                   : "Academic calculations run through deterministic tools grounded in the official bylaws."}
               </span>
-              <span className="font-mono">
-                {usingPersonalKey
-                  ? isAr
-                    ? "مفتاحك الشخصي"
-                    : "Personal key"
-                  : health?.default_chat_model || (isAr ? "مفتاح الخادم" : "Server key")}
-              </span>
+              {health?.default_chat_model && (
+                <span className="font-mono">{health.default_chat_model}</span>
+              )}
             </div>
           </div>
         </div>
