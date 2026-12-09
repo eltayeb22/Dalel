@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import DalelMascot from "@/components/DalelMascot";
 import {
   ArrowLeft,
   ArrowRight,
@@ -560,8 +561,9 @@ export default function AdvisorPage() {
             ) : messages.length === 0 ? (
               /* Clean Centered Empty State */
               <div className="flex flex-1 flex-col justify-center py-10">
-                <div className="mb-8">
-                  <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                <div className="mb-6">
+                  <DalelMascot variant="compact" className="mb-5" />
+                  <h1 className="font-display heading-accent-glow text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                     {t.advisor.welcomeTitle}
                   </h1>
                   <p className="mt-2.5 max-w-2xl text-sm leading-7 text-muted">
