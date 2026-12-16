@@ -670,8 +670,7 @@ function AdvisorPageContent() {
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder={t.advisor.inputPlaceholder}
-                disabled={sending}
-                className="max-h-44 min-h-[44px] w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-sm leading-6 text-ink placeholder:text-muted focus:outline-none disabled:opacity-60"
+                className="max-h-44 min-h-[44px] w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-sm leading-6 text-ink placeholder:text-muted focus:outline-none"
               />
               <div className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
                 <span className="truncate text-[11px] text-muted">
