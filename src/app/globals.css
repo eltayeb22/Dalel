@@ -78,18 +78,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle architectural grid backdrop for hero & advisor surfaces */
+/* Plain clean backdrop for hero & advisor surfaces */
 .bg-hero-grid {
-  background-image:
-    linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
-  background-size: 36px 36px;
-}
-
-.dark .bg-hero-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-image: none;
 }
 
 /* Clean subtle cyan/amber offset glow on display headings */
