@@ -605,29 +605,23 @@ function AdvisorPageContent() {
                 {messages.map((msg, idx) =>
                   msg.role === "user" ? (
                     <div key={idx} className="flex justify-end">
-                      <article className="max-w-[85%] rounded-xl border border-rule bg-paper px-4 py-3 text-ink sm:max-w-[78%]">
-                        <div className="mb-1 text-[11px] font-bold text-muted">
-                          {user?.full_name || student.student_name || (isAr ? "الطالب" : "Student")}
-                        </div>
+                      <div className="max-w-[85%] rounded-2xl bg-paper px-4 py-2.5 text-ink sm:max-w-[78%]">
                         <p className="whitespace-pre-wrap text-sm leading-7 text-ink">
                           {msg.content}
                         </p>
-                      </article>
+                      </div>
                     </div>
                   ) : (
-                    <article
-                      key={idx}
-                      className="border-t border-rule pt-5 first:border-t-0 first:pt-0"
-                    >
+                    <article key={idx} className="pt-1">
                       <div className="mb-2 flex items-center justify-between gap-2 text-xs">
-                        <span className="font-bold text-ink">{t.common.brand}</span>
+                        <span className="font-semibold text-ink">{t.common.brand}</span>
                         {msg.modelUsed && (
                           <span className="font-mono text-[11px] text-muted">
                             {msg.modelUsed}
                           </span>
                         )}
                       </div>
-                      <div className="space-y-3 text-sm leading-7 text-ink/90 [&_strong]:font-bold [&_strong]:text-ink [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:ps-5 [&_li]:my-1 [&_h1]:text-lg [&_h1]:font-bold [&_h1]:text-ink [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-ink [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-ink [&_blockquote]:border-s-2 [&_blockquote]:border-rule [&_blockquote]:ps-3 [&_blockquote]:text-muted [&_a]:text-cobalt [&_a]:underline [&_code]:bg-paper [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-ink [&_pre]:overflow-x-auto [&_pre]:border [&_pre]:border-rule [&_pre]:bg-paper [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-rule [&_th]:bg-paper [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:text-xs [&_th]:font-bold [&_td]:border [&_td]:border-rule [&_td]:px-3 [&_td]:py-2 [&_td]:text-start [&_td]:text-xs">
+                      <div className="space-y-3 text-sm leading-7 text-ink/90 [&_strong]:font-bold [&_strong]:text-ink [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-decimal [&_ol]:ps-5 [&_li]:my-1 [&_h1]:text-lg [&_h1]:font-bold [&_h1]:text-ink [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-ink [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-ink [&_blockquote]:border-s-2 [&_blockquote]:border-rule [&_blockquote]:ps-3 [&_blockquote]:text-muted [&_a]:text-cobalt [&_a]:underline [&_code]:rounded [&_code]:bg-paper [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-xs [&_code]:text-ink [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:bg-paper [&_pre]:p-3.5 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:my-3 [&_table]:w-full [&_table]:border-collapse [&_th]:border-b [&_th]:border-rule [&_th]:px-3 [&_th]:py-2 [&_th]:text-start [&_th]:text-xs [&_th]:font-bold [&_td]:border-b [&_td]:border-rule/60 [&_td]:px-3 [&_td]:py-2 [&_td]:text-start [&_td]:text-xs">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
                           {msg.content}
                         </ReactMarkdown>
@@ -637,7 +631,7 @@ function AdvisorPageContent() {
                 )}
 
                 {sending && (
-                  <div role="status" aria-live="polite" className="flex items-center gap-2.5 border-t border-rule pt-5 text-sm text-muted">
+                  <div role="status" aria-live="polite" className="flex items-center gap-2.5 pt-1 text-sm text-muted">
                     <Loader2 className="h-4 w-4 animate-spin text-ink" />
                     <span>{t.advisor.sending}</span>
                   </div>
