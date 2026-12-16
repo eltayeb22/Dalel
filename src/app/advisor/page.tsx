@@ -134,9 +134,12 @@ function AdvisorPageContent() {
     void refreshSessions();
   }, [authLoading, refreshSessions]);
 
-  // Auto-scroll stream to latest message
+  // Auto-scroll stream to latest message (only within the chat container, never the whole page)
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = bottomRef.current?.parentElement?.parentElement;
+    if (el) {
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+    }
   }, [messages, sending]);
 
   // Auto-resize textarea
