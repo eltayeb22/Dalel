@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AuthGuard } from "@/components/AuthGuard";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -67,6 +68,14 @@ function writeGuestSessions(sessions: GuestChatSession[]): void {
 }
 
 export default function AdvisorPage() {
+  return (
+    <AuthGuard>
+      <AdvisorPageContent />
+    </AuthGuard>
+  );
+}
+
+function AdvisorPageContent() {
   const { lang, dir, t } = useLanguage();
   const { student, health, authToken, user, authLoading } =
     useStudent();
@@ -652,7 +661,7 @@ export default function AdvisorPage() {
                 void handleSend();
               }}
               aria-busy={sending}
-              className="flex items-end gap-2 rounded-xl border border-rule bg-paper p-2 transition-colors focus-within:border-ink focus-within:bg-surface"
+              className="flex flex-col rounded-2xl border border-rule bg-paper shadow-sm transition-all focus-within:border-ink/40 focus-within:bg-surface focus-within:shadow-md"
             >
               <textarea
                 ref={textareaRef}
@@ -662,21 +671,30 @@ export default function AdvisorPage() {
                 onKeyDown={handleKeyDown}
                 placeholder={t.advisor.inputPlaceholder}
                 disabled={sending}
-                className="max-h-44 min-h-[40px] flex-1 resize-none bg-transparent px-2.5 py-2 text-sm leading-6 text-ink placeholder:text-muted focus:outline-none disabled:opacity-60"
+                className="max-h-44 min-h-[44px] w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-sm leading-6 text-ink placeholder:text-muted focus:outline-none disabled:opacity-60"
               />
-              <button
-                type="submit"
-                disabled={sending || !input.trim()}
-                aria-busy={sending}
-                className="inline-flex h-10 shrink-0 items-center gap-1.5 bg-ink px-4 text-xs font-semibold text-on-ink transition-colors hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {sending ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Send className="h-3.5 w-3.5" />
-                )}
-                <span>{t.advisor.send}</span>
-              </button>
+              <div className="flex items-center justify-between gap-2 px-3 pb-2.5 pt-1">
+                <span className="truncate text-[11px] text-muted">
+                  {health?.default_chat_model
+                    ? health.default_chat_model
+                    : isAr
+                      ? "مدعوم بأدوات اللائحة الأكاديمية"
+                      : "Grounded in official bylaws"}
+                </span>
+                <button
+                  type="submit"
+                  disabled={sending || !input.trim()}
+                  aria-busy={sending}
+                  aria-label={t.advisor.send}
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink transition-all hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  {sending ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Send className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
             </form>
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted">

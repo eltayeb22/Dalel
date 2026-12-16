@@ -94,55 +94,16 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
       }
 
       if (serverRecord) {
-        let guestRecord: Partial<StudentRecord> | null = null;
-        try {
-          const rawGuest = window.localStorage.getItem(STORAGE_KEY);
-          if (rawGuest) {
-            guestRecord = JSON.parse(rawGuest) as Partial<StudentRecord>;
-          }
-        } catch {
-          guestRecord = null;
-        }
-
-        const serverEmpty =
-          serverRecord.completed_courses.length === 0 &&
-          serverRecord.registered_courses.length === 0;
-        const guestHasCourses =
-          Boolean(guestRecord) &&
-          ((guestRecord?.completed_courses?.length ?? 0) > 0 ||
-            (guestRecord?.registered_courses?.length ?? 0) > 0);
-
-        const mergedSource =
-          serverEmpty && guestHasCourses && guestRecord
-            ? {
-                ...serverRecord,
-                student_id: serverRecord.student_id || guestRecord.student_id || "",
-                student_name:
-                  serverRecord.student_name && serverRecord.student_name !== "Student"
-                    ? serverRecord.student_name
-                    : guestRecord.student_name || me.user.full_name || "طالب جديد",
-                major: serverRecord.major || guestRecord.major || me.user.major || "Data Sciences & Analytics",
-                academic_year:
-                  serverRecord.academic_year || guestRecord.academic_year || me.user.academic_year || DEFAULT_ACADEMIC_YEAR,
-                completed_courses: guestRecord.completed_courses ?? [],
-                registered_courses: guestRecord.registered_courses ?? [],
-              }
-            : {
-                ...serverRecord,
-                student_name: serverRecord.student_name || me.user.full_name || "طالب جديد",
-                academic_year:
-                  serverRecord.academic_year || me.user.academic_year || DEFAULT_ACADEMIC_YEAR,
-              };
+        const mergedSource = {
+          ...serverRecord,
+          student_name: serverRecord.student_name || me.user.full_name || "طالب جديد",
+          academic_year:
+            serverRecord.academic_year || me.user.academic_year || DEFAULT_ACADEMIC_YEAR,
+        };
 
         const normalized = normalizeStudentRecord(mergedSource);
-        // Only skip server sync if we didn't just migrate guest courses onto an empty account
-        skipNextServerSyncRef.current = !(serverEmpty && guestHasCourses);
+        skipNextServerSyncRef.current = true;
         setStudentState(normalized);
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-        } catch {
-          // ignore storage quota errors
-        }
       }
       setSyncStatus("saved");
     } catch {
@@ -160,16 +121,12 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Initial localStorage hydration (guest record + API key + auth token)
+  // Initial localStorage hydration (API key + auth token only; user data lives on server)
   useEffect(() => {
     try {
-      const rawStudent = window.localStorage.getItem(STORAGE_KEY);
-      if (rawStudent) {
-        const parsed = JSON.parse(rawStudent) as Partial<StudentRecord>;
-        setStudentState(normalizeStudentRecord(parsed));
-      }
+      window.localStorage.removeItem(STORAGE_KEY);
     } catch {
-      // ignore corrupt storage
+      // ignore storage errors
     }
 
     try {
@@ -198,15 +155,9 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     }
   }, [hydrateFromServer]);
 
-  // Persist student record to localStorage + auto-sync to PUT /api/user/record when authenticated
+  // Auto-sync to PUT /api/user/record when authenticated (no localStorage persistence)
   useEffect(() => {
     if (!hydrated) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(student));
-    } catch {
-      // ignore storage quota errors
-    }
-
     if (!authToken) return;
     if (skipNextServerSyncRef.current) {
       skipNextServerSyncRef.current = false;
@@ -278,11 +229,16 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     }
     try {
       window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(GEMINI_KEY_STORAGE_KEY);
+      window.localStorage.removeItem("smart_academic_advisor_guest_sessions_v1");
     } catch {
       // ignore storage errors
     }
     setAuthToken(null);
     setUser(null);
+    setGeminiApiKeyState("");
+    setStudentState(normalizeStudentRecord({}));
     setSyncStatus("idle");
   }, []);
 

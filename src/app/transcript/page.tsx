@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { AuthGuard } from "@/components/AuthGuard";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { Download, Loader2, Plus, Search, Trash2, Upload } from "lucide-react";
@@ -30,6 +31,14 @@ type AddCourseField =
 type AddCourseErrors = Partial<Record<AddCourseField, string>>;
 
 export default function TranscriptPage() {
+  return (
+    <AuthGuard>
+      <TranscriptPageContent />
+    </AuthGuard>
+  );
+}
+
+function TranscriptPageContent() {
   const { lang, dir, t } = useLanguage();
   const {
     student,

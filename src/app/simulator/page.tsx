@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AuthGuard } from "@/components/AuthGuard";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { useStudent } from "@/context/StudentContext";
@@ -17,6 +18,14 @@ interface SimRow {
 }
 
 export default function SimulatorPage() {
+  return (
+    <AuthGuard>
+      <SimulatorPageContent />
+    </AuthGuard>
+  );
+}
+
+function SimulatorPageContent() {
   const { lang, t } = useLanguage();
   const { student, courses } = useStudent();
   const failedCodes = getActiveFailedCodes(student);
