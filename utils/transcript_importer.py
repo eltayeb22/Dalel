@@ -328,7 +328,10 @@ def parse_transcript_with_gemini(
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    client = genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(timeout=22000),
+    )
 
     extraction_prompt = """
 You are a precise university transcript parser. Extract ALL courses from the attached transcript document/image into strict JSON with this exact schema:
